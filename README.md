@@ -1,6 +1,6 @@
-# 俄语单词卡
+# ru-card
 
-3001 个俄语词 + 162 张语法卡，每天 30 个词、10 张语法。
-单文件网页版，打开即用，不需要安装。
+俄语单词卡 · 源码包（fevralya 11）
 
-版本：fevralya 11
+- 源码：`/home/dsh/apps/ru-cards/` 的完整拷贝（JSX、js、css、audio、tiers）
+- 单文件网页版：见 Releases / out 目录里的 `ru-cards-fevralya11.html`
