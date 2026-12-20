@@ -55,7 +55,7 @@ export default function GovernmentDrill({ onExit, state }) {
           <p className="kicker">动词支配</p>
           <h1>先去学几个动词</h1>
           <p className="done-sub">这一项只考学过的动词，现在还没有可以出题的词。</p>
-          <p className="done-note">继续往下学单词，学到 читать、работать 这些动词之后，这里就会有题了。</p>
+          <p className="done-note">继续往下学单词，学到 чита́ть、рабо́тать 这些动词之后，这里就会有题了。</p>
           <button className="listen-back" onClick={onExit}>回到语法</button>
         </div>
       </div>
@@ -77,14 +77,14 @@ export default function GovernmentDrill({ onExit, state }) {
             <span className="g-tag">支配</span>
             <p className="lesson-rule">动词后面跟哪个格，由动词决定。先看疑问词，再选格。</p>
             <p className="lesson-ex">кто? / что? — 主格</p>
-            <p className="lesson-zh">кого? / чего? — 属格</p>
-            <p className="lesson-zh">кому? / чему? — 与格</p>
-            <p className="lesson-zh">кого? / что? — 宾格</p>
+            <p className="lesson-zh">кого́? / чего́? — 属格</p>
+            <p className="lesson-zh">кому́? / чему́? — 与格</p>
+            <p className="lesson-zh">кого́? / что? — 宾格</p>
             <p className="lesson-zh">кем? / чем? — 工具格</p>
             <p className="lesson-zh">о ком? / о чём? — 前置格</p>
-            <p className="lesson-exec">例：помога́ть + кому? 与格（帮助妈妈）</p>
-            <p className="lesson-exec">боя́ться + чего? 属格（怕黑）</p>
-            <p className="lesson-exec">учи́ть + кого? 宾格 / чему? 与格</p>
+            <p className="lesson-exec">例：помога́ть + кому́? 与格（帮助妈妈）</p>
+            <p className="lesson-exec">боя́ться + чего́? 属格（怕黑）</p>
+            <p className="lesson-exec">учи́ть + кого́? 宾格 / чему́? 与格</p>
           </div>
         </div>
         <button className="primary lesson-start" onClick={() => setIntro(false)}>开始 10 道</button>

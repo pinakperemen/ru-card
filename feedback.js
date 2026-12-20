@@ -1,4 +1,4 @@
-// 反馈与错词本：全部离线，只存这台手机。
+// 反馈与错词本：全部离线，只存这台设备。
 // 反馈先在本机存草稿，用户预览后自己选择复制 / 系统分享 / 邮件发出。
 import { VERSION } from './version.js';
 import { BY_KEY, TIERS } from './words.js';

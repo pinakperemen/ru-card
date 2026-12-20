@@ -24,11 +24,12 @@ export default function Grammar({ state, due, onStart, onStartGovernment, onStar
   const [prepLevel, setPrepLevel] = useState('all');
   const [prepQ, setPrepQ] = useState('');
   const preps = useMemo(() => {
-    const q = prepQ.trim().toLowerCase();
+    const plainQ = (s) => String(s || '').normalize('NFD').replace(/\u0301/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е');
+    const q = plainQ(prepQ).trim();
     return PREP_REFERENCE.filter((p) => (
       (prepCase === 'all' || p.case === prepCase)
       && (prepLevel === 'all' || p.level === prepLevel)
-      && (!q || [p.prep, p.meaning, p.ex, p.zh].join(' ').toLowerCase().includes(q))
+      && (!q || plainQ([p.prep, p.meaning, p.ex, p.zh].join(' ')).includes(q))
     ));
   }, [prepCase, prepLevel, prepQ]);
   const today = state.days[dayKey()] || {};
@@ -165,7 +166,7 @@ export default function Grammar({ state, due, onStart, onStartGovernment, onStar
                         </div>
                       ))}
                     </div>
-                    <p className="g-tip">形容词、代词跟着名词一起变：новая книга → новой книги。先整块记，别只记名词词尾。</p>
+                    <p className="g-tip">形容词、代词跟着名词一起变：но́вая кни́га → но́вой кни́ги。先整块记，别只记名词词尾。</p>
                   </div>
                 )}
 

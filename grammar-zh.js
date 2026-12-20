@@ -163,7 +163,7 @@ const RAW = {
   'Он говорит по-русски лучше всех.': '他俄语说得最好。',
 };
 
-const norm = (s) => s.replace(/\s+/g, ' ').trim();
+const norm = (s) => String(s || '').normalize('NFD').replace(/\u0301/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
 const BY_SENTENCE = {};
 for (const [k, v] of Object.entries(RAW)) BY_SENTENCE[norm(k)] = v;
 

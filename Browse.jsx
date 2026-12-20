@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { WORDS, TIERS, TIER_SIZE, TOTAL, TOTAL_DAYS, dayAtProgress, dayOf, posInDay } from './words.js';
+import { WORDS, TIERS, TIER_SIZE, TOTAL } from './words.js';
 import { speak } from './speech.js';
 import WordTabs from './WordTabs.jsx';
 import { wordNotes } from './word-notes.js';
@@ -37,7 +37,11 @@ export default function Browse({ state, onToggleFav, onFeedback }) {
   const [zhMode, setZhMode] = useState(false);
   const [revealed, setRevealed] = useState(() => new Set());
   const currentTier = Math.min(TIERS.length - 1, Math.floor(state.nextIndex / TIER_SIZE[0]));
-  const currentDay = dayAtProgress(state.nextIndex);
+  const perDay = state.settings.dailyNew;
+  const totalLessons = Math.floor(TOTAL / perDay) + (TOTAL % perDay >= 15 ? 1 : 0);
+  const lessonOf = (i) => Math.min(totalLessons, Math.floor(i / perDay) + 1);
+  const posInLesson = (i) => i - (lessonOf(i) - 1) * perDay + 1;
+  const currentDay = lessonOf(Math.max(0, Math.min(TOTAL - 1, state.nextIndex)));
   const [expanded, setExpanded] = useState(() => new Set([currentTier]));
   const [openDay, setOpenDay] = useState(currentDay);
 
@@ -200,7 +204,7 @@ export default function Browse({ state, onToggleFav, onFeedback }) {
             {isOpen && (() => {
               const byDay = new Map();
               for (const w of items) {
-                const d = w.day || dayOf(w.i);
+                const d = lessonOf(w.i);
                 if (!byDay.has(d)) byDay.set(d, []);
                 byDay.get(d).push(w);
               }
@@ -216,7 +220,7 @@ export default function Browse({ state, onToggleFav, onFeedback }) {
                           onClick={() => (isFiltering ? null : toggleDay(d))}
                           aria-expanded={dayOpen}
                         >
-                          <b>День {d}</b>
+                          <b>Урок {d}</b>
                           <svg className="day-chev" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="m6 9 6 6 6-6" />
                           </svg>
@@ -298,7 +302,7 @@ export default function Browse({ state, onToggleFav, onFeedback }) {
                       {detailStatus === 'mastered' && `已掌握 · 下次 ${dueText(detailCard.due)}`}
                     </span>
                   </div>
-                  <p className="sheet-day">День {detail.day} · 第 {posInDay(detail.i)} 个</p>
+                  <p className="sheet-day">Урок {lessonOf(detail.i)} · 第 {posInLesson(detail.i)} 个</p>
                   {(() => {
                     const r2c = getIndep(detailCard, 'r2c');
                     const c2r = getIndep(detailCard, 'c2r');

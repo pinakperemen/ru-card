@@ -192,7 +192,7 @@ export default function Feedback({ ctx, onClose }) {
 
         <div className="fb-foot">
           <button className="fb-clear" onClick={clearDraft}>清空草稿</button>
-          <span>草稿只存在这台手机上</span>
+          <span>草稿只存在这台设备上</span>
         </div>
       </div>
     </div>

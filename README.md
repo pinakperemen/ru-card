@@ -78,7 +78,7 @@ npm run preview   # 本地预览构建产物
 
 ## 版本号规则
 
-版本号是「日期样式」的版本号，不是真实日期：每发布一版 +1 天（`fevralya 11` → `marta 1`……）。当前版本见 `version.js` 与 `VERSION.md`。
+版本号是「日期样式」的版本号，不是真实日期：每发布一版 +1 天（`fevralya 19` → 下一版）。当前版本为 **fevralya 19**，见 `version.js` 与 `VERSION.md`。
 
 ## 许可证
 

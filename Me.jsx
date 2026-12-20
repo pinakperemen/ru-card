@@ -371,7 +371,7 @@ export default function Me({ state, streak, learned, mastered, due, mistakes = [
       </section>
 
       <section className="panel">
-        <div className="panel-head"><h2>每天的新词</h2><span>{TOTAL} 词 ÷ {state.settings.dailyNew} ≈ {Math.ceil(TOTAL / state.settings.dailyNew)} 天</span></div>
+        <div className="panel-head"><h2>每天的新词</h2><span>{TOTAL} 词 ÷ {state.settings.dailyNew} ≈ {Math.floor(TOTAL / state.settings.dailyNew) + (TOTAL % state.settings.dailyNew >= 15 ? 1 : 0)} 课</span></div>
         <div className="seg">
           {[10, 20, 30, 40].map((n) => (
             <button
@@ -413,7 +413,7 @@ export default function Me({ state, streak, learned, mastered, due, mistakes = [
       <section className="panel backup">
         <div className="panel-head"><h2>进度备份</h2><span>导出 / 导入</span></div>
         <p className="panel-note">
-          学习记录只在这台手机上，删 App 或清缓存就没了。换设备之前先导出一份，存到「文件」里。
+          学习记录只在这台设备上，删 App 或清缓存就没了。换设备之前先导出一份，存到「文件」里。
         </p>
         <div className="backup-actions">
           <button className="backup-btn" onClick={() => doSave('json')}>导出进度</button>
@@ -485,7 +485,7 @@ export default function Me({ state, streak, learned, mastered, due, mistakes = [
         {confirm ? '再点一次，清空全部学习记录' : '重置学习进度'}
       </button>
 
-      <p className="foot-note">所有记录只存在这台手机上 · 删除 App 即删除</p>
+      <p className="foot-note">所有记录只存在这台设备上 · 删除 App 即删除</p>
     </div>
   );
 }

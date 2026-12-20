@@ -12,7 +12,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     target: 'es2020',
-    chunkSizeWarningLimit: 1600,
+    chunkSizeWarningLimit: 2000,
     commonjsOptions: {
       // 数据文件体积很大，避免不必要的转换开销
       include: [/node_modules/],

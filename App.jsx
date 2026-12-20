@@ -151,7 +151,8 @@ export default function App() {
   const learned = learnedCount(state);
   const mastered = masteredCount(state);
   const finishedAll = state.nextIndex >= TOTAL || learned >= TOTAL;
-  const doneDays = Math.min(TOTAL_DAYS, Math.floor(learned / PER_DAY));
+  const totalLessons = Math.floor(TOTAL / target) + (TOTAL % target >= 15 ? 1 : 0);
+  const currentLesson = Math.min(totalLessons, Math.floor(Math.min(TOTAL - 1, state.nextIndex) / target) + 1);
   const newLeft = finishedAll ? 0 : Math.max(0, target - todayStats.n);
 
   const allMistakes = useMemo(() => {
@@ -358,9 +359,9 @@ export default function App() {
         <div className="page home">
           <header className="home-head">
             <p className="kicker">
-              {date.getMonth() + 1} 月 {date.getDate()} 日 · {WEEKDAY[date.getDay()]} · День {Math.min(TOTAL_DAYS, doneDays + 1)} / {TOTAL_DAYS}
+              {date.getMonth() + 1} 月 {date.getDate()} 日 · {WEEKDAY[date.getDay()]} · Урок {currentLesson} / {totalLessons}
             </p>
-            <h1 className="home-title">俄语，<em>每天三十个</em></h1>
+            <h1 className="home-title">俄语，<em>每天{({10:'十',20:'二十',30:'三十',40:'四十'})[target] || target}个</em></h1>
           </header>
 
           <section className="hero">
@@ -427,13 +428,22 @@ export default function App() {
             <button className="listen" onClick={() => setIndepOpen(true)}>开始闭卷小测</button>
           </section>
 
+          <section className="panel keyboard-entry">
+            <div className="panel-head">
+              <h2>俄语键盘</h2>
+              <span>ЙЦУКЕН · 键位与输入</span>
+            </div>
+            <p className="panel-note">没装俄语键盘也能学：看键位、做小练习，或用屏幕键盘把俄语字母输入到中→俄小测和造句里。</p>
+            <button className="listen" onClick={() => window.__ruKeyboard && window.__ruKeyboard()}>打开俄语键盘</button>
+          </section>
+
           <MemoryChart cards={state.cards} />
           <MemoryLevelChart cards={state.cards} />
 
           <section className="panel">
             <div className="panel-head">
               <h2>课程路线</h2>
-              <span>{TOTAL} 词 · {TOTAL_DAYS} 课</span>
+              <span>{TOTAL} 词 · {totalLessons} 课</span>
             </div>
             <div className="route">
               {TIERS.map((tier, k) => {
@@ -478,7 +488,7 @@ export default function App() {
             </p>
           </section>
 
-          <p className="foot-note">数据只保存在这台手机上 · 语音用内置离线音频或系统语音</p>
+          <p className="foot-note">数据只保存在这台设备上 · 语音用内置离线音频或系统语音</p>
         </div>
       )}
 

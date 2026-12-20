@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { READINGS, GLOSS } from './reading.js';
-import { speak, pauseSpeech, resumeSpeech, isSpeechPaused, canSpeak } from './speech.js';
+import { speak, hush, pauseSpeech, resumeSpeech, isSpeechPaused, canSpeak } from './speech.js';
 import { READING_VERDICTS, loadReadingFeedback, saveReadingFeedback } from './feedback.js';
 
 const plainOf = (s) => String(s)
@@ -17,7 +17,11 @@ function tokenize(text) {
 /// 本篇出现的生词（按原形去重），用来列篇末的词表。
 function glossList(reading) {
   const seen = new Map();
-  for (const p of reading.paragraphs || []) {
+  const texts = [
+    ...(reading.paragraphs || []),
+    ...((reading.dialogue || []).map((d) => d.ru)),
+  ];
+  for (const p of texts) {
     for (const tok of tokenize(p)) {
       if (PARTS.test(tok)) continue;
       const key = plainOf(tok).replace(/[^а-яё-]/g, '');
@@ -27,6 +31,25 @@ function glossList(reading) {
     }
   }
   return [...seen.values()];
+}
+
+/// 把一句话渲染成正文：GLOSS 里有的词变成可点的生词按钮。
+function renderRich(text, onWord) {
+  return tokenize(text).map((tok, k) => {
+    if (PARTS.test(tok)) return tok;
+    const key = plainOf(tok).replace(/[^а-яё-]/g, '');
+    const entry = GLOSS[key];
+    if (!entry) return tok;
+    return (
+      <button
+        key={k}
+        className="rd-word"
+        onClick={(e) => { e.stopPropagation(); onWord({ form: tok, lemma: entry[0], zh: entry[1] }); }}
+      >
+        {tok}
+      </button>
+    );
+  });
 }
 
 /// 篇末的生词表：原形 + 中文，点正文里的词也能看到同样的解释。
@@ -85,7 +108,7 @@ function ReadingFeedbackBlock({ reading }) {
       day: reading.day, title: reading.title, verdict: v, text: t,
     });
     setSavedAt(rec.updatedAt);
-    setNotice('已记下，只存在这台手机上，会随错词本 JSON 导出。');
+    setNotice('已记下，只存在这台设备上，会随错词本 JSON 导出。');
   }
 
   function pick(v) {
@@ -134,17 +157,79 @@ export default function Reading() {
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [tip, setTip] = useState(null);
+  const [dlgAt, setDlgAt] = useState(-1);
+  const runRef = useRef(0);
   const reading = open != null ? READINGS[open] : null;
   const glosses = useMemo(() => (reading ? glossList(reading) : []), [reading]);
 
+  useEffect(() => () => { runRef.current += 1; hush(); }, []);
+
+  function stopSpeech() {
+    runRef.current += 1;
+    hush();
+    setSpeaking(false);
+    setPaused(false);
+    setDlgAt(-1);
+  }
+
   function startRead() {
     if (!reading) return;
+    runRef.current += 1;
+    setDlgAt(-1);
     const ok = speak(reading.paragraphs.join(' '), 0.85, () => {
       setSpeaking(false);
       setPaused(false);
     });
     setSpeaking(ok);
     setPaused(false);
+  }
+
+  /// 整段对话连播：逐句播放，一句播完接下一句。
+  function playDialogueFrom(start) {
+    if (!reading?.dialogue?.length) return;
+    setSpeaking(false);
+    setPaused(false);
+    const run = runRef.current + 1;
+    runRef.current = run;
+    const step = (i) => {
+      if (runRef.current !== run) return;
+      if (i >= reading.dialogue.length) {
+        setDlgAt(-1);
+        return;
+      }
+      setDlgAt(i);
+      speak(reading.dialogue[i].ru, 0.85, () => {
+        if (runRef.current !== run) return;
+        setTimeout(() => step(i + 1), 260);
+      });
+    };
+    step(start);
+  }
+
+  /// 点单句：只读这一句，并打断整段连播。
+  function playSingleLine(i) {
+    if (!reading?.dialogue?.[i]) return;
+    setSpeaking(false);
+    setPaused(false);
+    const run = runRef.current + 1;
+    runRef.current = run;
+    setDlgAt(i);
+    speak(reading.dialogue[i].ru, 0.85, () => {
+      if (runRef.current !== run) return;
+      setDlgAt(-1);
+    });
+  }
+
+  function stopDialogue() {
+    runRef.current += 1;
+    hush();
+    setDlgAt(-1);
+  }
+
+  function leaveReading() {
+    stopSpeech();
+    setTip(null);
+    setOpen(null);
   }
 
   function togglePause() {
@@ -162,7 +247,7 @@ export default function Reading() {
     return (
       <div className="page reading-page">
         <header className="reading-head">
-          <button className="round-btn" onClick={() => setOpen(null)} aria-label="返回阅读列表">
+          <button className="round-btn" onClick={leaveReading} aria-label="返回阅读列表">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M12 6l-6 6 6 6" /></svg>
           </button>
           <div className="reading-head-copy">
@@ -189,25 +274,57 @@ export default function Reading() {
 
         <article className="reading-body" onClick={() => setTip(null)}>
           {reading.paragraphs.map((p, i) => (
-            <p key={i}>
-              {tokenize(p).map((tok, k) => {
-                if (PARTS.test(tok)) return tok;
-                const key = plainOf(tok).replace(/[^а-яё-]/g, '');
-                const entry = GLOSS[key];
-                if (!entry) return tok;
-                return (
-                  <button
-                    key={k}
-                    className="rd-word"
-                    onClick={(e) => { e.stopPropagation(); setTip({ form: tok, lemma: entry[0], zh: entry[1] }); }}
-                  >
-                    {tok}
-                  </button>
-                );
-              })}
-            </p>
+            <p key={i}>{renderRich(p, setTip)}</p>
           ))}
         </article>
+
+        {reading.dialogue?.length > 0 && (
+          <section className="reading-dialogue" onClick={() => setTip(null)}>
+            <div className="rd-dlg-head">
+              <div className="rd-dlg-copy-head">
+                <span className="kicker">对话 · Диало́г</span>
+                <h2>今天这一篇的对话</h2>
+                <p>跟正文同一个话题。点「播放对话」整段连听，点任意一句可以单听；点蓝字看生词。</p>
+              </div>
+              <button
+                className={`rd-dlg-play ${dlgAt >= 0 ? 'playing' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (dlgAt >= 0) stopDialogue();
+                  else playDialogueFrom(0);
+                }}
+              >
+                {dlgAt >= 0 ? '停止' : '播放对话'}
+              </button>
+            </div>
+            <div className="rd-dlg-lines">
+              {reading.dialogue.map((d, i) => (
+                <div
+                  key={i}
+                  className={`rd-dlg-line ${dlgAt === i ? 'on' : ''}`}
+                  onClick={(e) => { e.stopPropagation(); setDlgAt(-1); setTip(null); }}
+                >
+                  <button
+                    className="rd-dlg-who"
+                    onClick={(e) => { e.stopPropagation(); playSingleLine(i); }}
+                    aria-label={`听 ${d.who} 这一句`}
+                  >
+                    {d.who}
+                  </button>
+                  <div className="rd-dlg-body">
+                    <p
+                      className="rd-dlg-ru"
+                      onClick={(e) => { e.stopPropagation(); playSingleLine(i); }}
+                    >
+                      <span className="rd-dlg-dash">— </span>{renderRich(d.ru, setTip)}
+                    </p>
+                    <p className="rd-dlg-zh">{d.zh}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="reading-notes">
           <GlossList items={glosses} />
@@ -237,7 +354,7 @@ export default function Reading() {
       <header className="home-head">
         <p className="kicker">每日阅读 · Day 1–10</p>
         <h1 className="home-title">把学过<em>串起来</em></h1>
-        <p className="page-sub">Day 1–3 合并一篇，Day 4–10 每天一篇。正文优先复用已学词，篇末只列没学过的生词和本篇语法难点。</p>
+        <p className="page-sub">Day 1–3 合并一篇，Day 4–10 每天一篇。每篇正文后面跟一段同话题的日常对话，可以连听；篇末只列没学过的生词和本篇语法难点。</p>
       </header>
 
       <div className="reading-list">
@@ -245,7 +362,7 @@ export default function Reading() {
           <button key={r.id} className="reading-card" onClick={() => setOpen(i)}>
             <span className="reading-card-day">День {r.day}</span>
             <b>{r.title}</b>
-            <em>{r.paragraphs.length} 段 · {glossCount(r)} 个生词</em>
+            <em>{r.paragraphs.length} 段 · {glossCount(r)} 个生词 · 对话 {r.dialogue?.length || 0} 句</em>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
           </button>
         ))}

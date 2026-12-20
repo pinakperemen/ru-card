@@ -29,7 +29,6 @@ export default function FormsView({ word, form }) {
           </tbody>
         </table>
         <p className="form-note">宾格按动物/非动物变化；表里用非动物形式。</p>
-        <p className="form-note">词形不带重音；重音以卡片正面的单词为准。</p>
         {f.auto && <p className="form-note auto">规则生成，未逐词校对；发现不对以词典为准。</p>}
       </div>
     );
@@ -52,8 +51,7 @@ export default function FormsView({ word, form }) {
             ))}
           </tbody>
         </table>
-        <p className="form-note">前置格只列普通前置格；в/на 的方位前置格（в году, в лесу, на мосту）见单词补充说明。</p>
-        <p className="form-note">词形不带重音；重音以卡片正面的单词为准。</p>
+        <p className="form-note">前置格只列普通前置格；в/на 的方位前置格（в году́, в лесу́, на мосту́）见单词补充说明。</p>
       {f.auto && <p className="form-note auto">规则生成，未逐词校对；发现不对以词典为准。</p>}
       </div>
     );

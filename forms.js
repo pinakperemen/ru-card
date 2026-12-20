@@ -1,3 +1,4 @@
+import { FORMS_ACCENTED } from './forms-accent.js';
 // A1 变形数据：200 个高频词的规则形变。
 // 名词 6 格 × 单复数；动词现在时 6 个人称 + 过去时 4 个形式。
 // 数据只写“词 + 类型 + 属格复数/词干”，其余形式由规则生成；词形不标重音，重音看单词卡。
@@ -457,6 +458,7 @@ for (const [word, type, genpl, anim] of NOUNS) {
 }
 for (const [word, conj, pres, past] of VERBS) FORMS[word] = verb(word, conj, pres, past);
 Object.assign(FORMS, STATIC_NOUNS, STATIC_VERBS);
+Object.assign(FORMS, FORMS_ACCENTED);
 
 export const FORM_NOUNS = NOUNS.length + Object.keys(STATIC_NOUNS).length;
 export const FORM_VERBS = VERBS.length + Object.keys(STATIC_VERBS).length;

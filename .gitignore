@@ -1,4 +1,4 @@
-# 依赖
+﻿# 依赖
 node_modules/
 
 # 构建产物
@@ -27,3 +27,6 @@ Thumbs.db
 # 本地缓存
 .cache/
 .electron-cache/
+
+# 本地构建临时目录
+.tmp*/

@@ -17,7 +17,7 @@ export function reflexiveInfo(word) {
   const gloss = REFLEXIVE_GLOSS[form] || '';
   const impersonal = REFLEXIVE_IMPERSONAL.has(form);
   let note = '';
-  if (impersonal) note = '主要用在无人称句里（хочется / спится 那种），不是所有人称都说';
+  if (impersonal) note = '主要用在无人称句里（хо́чется / спи́тся 那种），不是所有人称都说';
   else if (!gloss) note = '就按「自己」或「相互」理解，意思跟原动词差不多';
   return { form, gloss, impersonal, note };
 }

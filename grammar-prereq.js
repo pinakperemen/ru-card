@@ -47,7 +47,7 @@ export function neededWordIds(card) {
   const FUNCTION_WORDS = new Set(['в', 'на', 'о', 'об', 'с', 'со', 'к', 'ко', 'от', 'до', 'из', 'за', 'под', 'над', 'при', 'без', 'для', 'через', 'про']);
   // “支配·говорять о” 后面那个 о 也在 tagBody 里，一起滤掉。
   const tagBody = String(card.tag || '').split('·').slice(1).join('·');
-  for (const tok of tagBody.match(/[А-Яа-яЁё-]+/g) || []) {
+  for (const tok of tagBody.match(/[А-Яа-яЁё\u0301-]+/g) || []) {
     if (!FUNCTION_WORDS.has(plainOf(tok))) push(tok);
   }
   push(card.hint);
@@ -65,7 +65,7 @@ export function neededWordIds(card) {
   // “变位·звонить”“变位·быть + дать”——动词变位卡讲的就是这个词，
   // 词没学过（或词库根本没有）就先别放。
   if (card.tag && card.tag.startsWith('变位')) {
-    for (const tok of tagBody.match(/[А-Яа-яЁё-]+/g) || []) {
+    for (const tok of tagBody.match(/[А-Яа-яЁё\u0301-]+/g) || []) {
       const k = plainOf(tok);
       if (KNOWN_WORDS.has(k)) {
         if (!out.includes(k)) out.push(k);

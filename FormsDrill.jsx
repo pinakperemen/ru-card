@@ -56,7 +56,7 @@ export default function FormsDrill({ mode = 'mix', onExit }) {
             <span className="g-tag">名词变格</span>
             <p className="lesson-rule">先看性别和词尾，再把六个格 × 单复数铺开；主格单数是原形，不出题。</p>
             <p className="lesson-ex">кни́га → кни́ги（主格复数）</p>
-            <p className="lesson-zh">кни́га → кни́г（属格复数）</p>
+            <p className="lesson-zh">кни́га → книг（属格复数）</p>
           </div>
           <div className="lesson-item">
             <span className="g-tag">动词变位</span>

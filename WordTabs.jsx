@@ -68,14 +68,16 @@ function GovPanel({ word }) {
 function ReflPanel({ word }) {
   const info = reflexiveInfo(word.plain);
   const forms = reflexiveFormsFor(info.form);
+  const ru = word.ru || '';
+  const accForm = ru ? (ru.endsWith('ти') ? `${ru}сь` : `${ru}ся`) : info.form;
   return (
     <>
-      <p className="wt-kv"><span>反身</span><b>{info.form}</b></p>
+      <p className="wt-kv"><span>反身</span><b>{accForm}</b></p>
       {info.gloss && <p className="wt-kv"><span>意思</span><b>{info.gloss}</b></p>}
       {info.note && <p className="wt-note">{info.note}</p>}
       {forms && (
         <>
-          <p className="wt-sub">{info.form} 的变位</p>
+          <p className="wt-sub">{accForm} 的变位</p>
           <FormsView word={word} form={forms} />
         </>
       )}
@@ -94,14 +96,14 @@ function CompPanel({ word }) {
     <>
       <p className="wt-sub">比较级</p>
       <p className="wt-kv"><span>简单式</span><b>{c.comp || '—'}</b></p>
-      <p className="wt-kv"><span>复合式</span><b>более {word.ru}</b></p>
+      <p className="wt-kv"><span>复合式</span><b>бо́лее {word.ru}</b></p>
       <p className="wt-sub">最高级</p>
       <p className="wt-kv"><span>简单式</span><b>{c.supr || '—'}</b></p>
-      <p className="wt-kv"><span>复合式</span><b>самый {word.ru}</b></p>
+      <p className="wt-kv"><span>复合式</span><b>са́мый {word.ru}</b></p>
       {noneSimple ? (
-        <p className="wt-note">这个词一般不用简单式，比较级和最高级都用 более / самый 的复合式。</p>
+        <p className="wt-note">这个词一般不用简单式，比较级和最高级都用 бо́лее / са́мый 的复合式。</p>
       ) : missing.length > 0 ? (
-        <p className="wt-note">{missing.join('和')}一般不用简单式，用 более / самый 的复合式。</p>
+        <p className="wt-note">{missing.join('和')}一般不用简单式，用 бо́лее / са́мый 的复合式。</p>
       ) : null}
       <p className="wt-note">简单式不带重音。比较级后接 чем 表示“比……”，最高级的简单式多用于书面语。</p>
     </>
