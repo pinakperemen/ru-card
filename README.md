@@ -82,7 +82,7 @@ npm run preview   # 本地预览构建产物
 
 ## 许可证
 
-**尚未确定。** 仓库目前没有 `LICENSE` 文件。许可证的选择需要仓库所有者决定，添加前请先确认。
+本项目采用 **MIT License**，详见 [LICENSE](LICENSE) 文件。
 
 ## 参考
 

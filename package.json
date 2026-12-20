@@ -3,6 +3,7 @@
   "version": "19.0.0",
   "private": true,
   "description": "俄语单词卡：3001 个俄语词 + 170 张语法卡，每天三十个词、十张语法",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
