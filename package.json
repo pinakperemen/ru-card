@@ -1,0 +1,32 @@
+{
+  "name": "ru-card",
+  "version": "11.0.0",
+  "private": true,
+  "description": "俄语单词卡：3001 个俄语词 + 170 张语法卡，每天三十个词、十张语法",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "prebuild": "node scripts/build-audio.mjs",
+    "build:audio": "node scripts/build-audio.mjs",
+    "check": "node scripts/check.mjs",
+    "verify": "npm run check && npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pinakperemen/ru-card.git"
+  },
+  "homepage": "https://pinakperemen.github.io/ru-card/",
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "vite": "^7.1.11"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

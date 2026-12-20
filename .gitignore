@@ -1,0 +1,29 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+out/
+release/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.vite/
+.DS_Store
+Thumbs.db
+
+# 环境变量与密钥
+.env
+.env.*
+*.pem
+*.key
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+
+# 本地缓存
+.cache/
+.electron-cache/
