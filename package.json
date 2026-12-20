@@ -8,7 +8,6 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
-    "prebuild": "node scripts/build-audio.mjs",
     "build:audio": "node scripts/build-audio.mjs",
     "check": "node scripts/check.mjs",
     "verify": "npm run check && npm run build"

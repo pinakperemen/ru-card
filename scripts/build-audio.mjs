@@ -1,11 +1,16 @@
 /**
- * 把仓库里的 audio/*.json 离线音频数据内联进 index.html。
+ * 离线音频数据内联工具（可选步骤，默认不执行）。
  *
- * 背景：speech.js 通过 <script type="application/json" id="ef-audio-*"> 读取这些 JSON，
- * 这样单文件部署（GitHub Pages）也能离线朗读，不依赖系统语音。
+ * 背景：speech.js 通过 <script type="application/json" id="ef-audio-*"> 读取
+ * audio/*.json。在单文件部署（把整个 App 塞进一个 HTML）时才需要内联；
+ * 常规 Vite 构建 + GitHub Pages 不需要，页面里没有这些数据时会退回系统语音。
  *
- * 运行：node scripts/build-audio.mjs
- * 生成：index.html 中 6 个 script 标签的 JSON 内容（由 manifest 追踪）。
+ * 默认（不带参数）会**恢复** index.html 为空标签，避免把 68MB 数据带进 git。
+ * 带 --inline 才会把 audio/*.json 写进 index.html（本地单文件分发用）。
+ *
+ * 运行：
+ *   node scripts/build-audio.mjs            # 还原空标签（安全，默认）
+ *   node scripts/build-audio.mjs --inline   # 内联音频数据（生成大 HTML，勿提交）
  */
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -15,7 +20,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audioDir = path.join(root, 'audio');
 const htmlPath = path.join(root, 'index.html');
 
-/** 标签 id -> 音频文件名（顺序无关） */
 const AUDIO_FILES = [
   ['ef-audio-index', 'index.json'],
   ['ef-audio-alphabet', 'alphabet.json'],
@@ -30,7 +34,17 @@ function escapeJsonForScript(json) {
   return json.replace(/</g, '\\u003c');
 }
 
-async function readJson(file) {
+function tagRegex(id) {
+  return new RegExp(
+    `<script type="application/json" id="${id}"[^>]*>[\\s\\S]*?</script>`,
+  );
+}
+
+function emptyTag(id, file) {
+  return `<script type="application/json" id="${id}" data-audio="${file}"></script>`;
+}
+
+async function readAudio(file) {
   const full = path.join(audioDir, file);
   let info;
   try {
@@ -42,32 +56,32 @@ async function readJson(file) {
     throw new Error(`audio/${file} 过大 (${info.size} bytes)，请确认不是误放的文件`);
   }
   const raw = await readFile(full, 'utf8');
-  return { raw: escapeJsonForScript(JSON.stringify(JSON.parse(raw))), size: info.size };
-}
-
-function replaceTag(html, id, json) {
-  const tagRe = new RegExp(
-    `<script type="application/json" id="${id}"[^>]*>[\\s\\S]*?</script>`,
-  );
-  if (!tagRe.test(html)) {
-    throw new Error(`index.html 里找不到 <script id="${id}"> 标签，请先检查 index.html`);
-  }
-  return html.replace(
-    tagRe,
-    `<script type="application/json" id="${id}" data-audio="${id}">${json}</script>`,
-  );
+  return escapeJsonForScript(JSON.stringify(JSON.parse(raw)));
 }
 
 async function main() {
+  const inline = process.argv.includes('--inline');
   let html = await readFile(htmlPath, 'utf8');
-  let total = 0;
   for (const [id, file] of AUDIO_FILES) {
-    const { raw, size } = await readJson(file);
-    total += size;
-    html = replaceTag(html, id, raw);
+    const re = tagRegex(id);
+    if (!re.test(html)) {
+      throw new Error(`index.html 里找不到 <script id="${id}"> 标签，请先检查 index.html`);
+    }
+    if (!inline) {
+      html = html.replace(re, emptyTag(id, file));
+    } else {
+      const json = await readAudio(file);
+      const tag = emptyTag(id, file).replace('></script>', `>${json}</script>`);
+      html = html.replace(re, () => tag);
+    }
   }
   await writeFile(htmlPath, html, 'utf8');
-  console.log(`已内联 ${AUDIO_FILES.length} 个音频数据文件，共 ${(total / 1024 / 1024).toFixed(1)} MB`);
+  if (inline) {
+    console.log(`已内联 ${AUDIO_FILES.length} 个音频数据文件到 index.html`);
+    console.log('注意：内联后的 index.html 很大，请勿提交；提交前运行 npm run build:audio 还原。');
+  } else {
+    console.log('已还原 index.html 为空音频标签（不内联数据）');
+  }
 }
 
 main().catch((error) => {
